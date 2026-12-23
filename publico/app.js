@@ -45,7 +45,7 @@ async function api(caminho, corpo) {
 async function atualizarStatus() {
   status = await api("/api/status");
   const select = filtros.elements.idioma, atual = select.value;
-  select.replaceChildren(new Option("Todos", ""), ...status.idiomas.map(v => new Option(rotulo(v), v)));
+  select.replaceChildren(new Option("Principais", ""), ...status.idiomas.map(v => new Option(rotulo(v), v)));
   select.value = atual;
   const nichoRaiox = $("#raiox").elements.nicho;
   if (nichoRaiox.length === 1) nichoRaiox.append(...status.nichos.map(n => new Option(n, n)));
@@ -78,7 +78,7 @@ async function atualizarResumo(meu) {
   if (meu !== pedido) return;
   $("#numeros").replaceChildren(...[
     [num(r.videos), "vídeos virais"], [num(r.canais), "canais com virais"],
-    [dolar(r.receita), "receita estimada"], [num(r.semana), "virais nos últimos 7 dias"],
+    [num(r.fortes), "com 10× ou mais"], [num(r.semana), "virais nos últimos 7 dias"],
   ].map(([valor, nome]) => el("div", {}, el("dt", {}, nome), el("dd", {}, valor))));
   $("#populares").replaceChildren(el("span", {}, "Populares:"),
     ...r.nichos.slice(0, 5).map(([nome]) => el("button", { type: "button", className: "ficha", onclick: () => { marcarNicho(nome); $("#todos").scrollIntoView(); } }, nome)));
@@ -168,7 +168,7 @@ function capa(v) {
 
 function cartao(v, posicao, tag = "li") {
   const imagem = capa(v);
-  imagem.append(el("span", { className: "selo receita", title: "Receita estimada" }, `≈ ${dolar((v.receitaMin + v.receitaMax) / 2)}`),
+  imagem.append(el("span", { className: "selo receita", title: "Vezes acima da mediana do próprio canal" }, `${num(v.multiplicador)}× o normal`),
     el("span", { className: "selo tempo" }, duracao(v.segundos)),
     ...(posicao ? [el("span", { className: "selo lugar" }, `#${posicao}`)] : []));
   return el(tag, {}, el("button", { type: "button", className: "cartao", onclick: () => abrir(v) },
@@ -177,8 +177,7 @@ function cartao(v, posicao, tag = "li") {
     el("small", {}, `${v.canal} · ${ha(v.data)}`),
     el("small", { className: "dados" },
       el("b", {}, `${curto.format(v.views)} views`),
-      el("span", { className: "fora", title: "Vezes acima da mediana do próprio canal" }, `${num(v.multiplicador)}× o normal`),
-      el("span", {}, `RPM US$ ${num(v.rpmMin)} a ${num(v.rpmMax)}`))));
+      el("span", { title: "Estimativa por nicho, não é dado do canal" }, `receita ≈ ${dolar((v.receitaMin + v.receitaMax) / 2)}`))));
 }
 
 function cartaoCanal(c) {

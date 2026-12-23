@@ -54,12 +54,12 @@
             <label><input type="radio" name="dias" value="365"><span>12 meses</span></label>
             <label><input type="radio" name="dias" value=""><span>Sempre</span></label>
           </fieldset>
-          <select name="ordem" aria-label="Ordenar"><option value="receita">Maior receita</option><option value="views">Mais views</option><option value="recentes">Mais recentes</option><option value="ritmo">Views por dia</option><option value="fora">Mais acima do normal</option><option value="aleatorio">Embaralhado</option></select>
+          <select name="ordem" aria-label="Ordenar"><option value="fora" selected>Mais acima do normal</option><option value="receita">Maior receita</option><option value="views">Mais views</option><option value="recentes">Mais recentes</option><option value="ritmo">Views por dia</option><option value="aleatorio">Embaralhado</option></select>
           <button type="button" class="acao" id="embaralhar">Embaralhar</button>
           <button type="button" class="acao forte" id="mais-filtros" aria-expanded="false" aria-controls="extras">Filtros</button>
         </div>
         <div id="extras" hidden>
-          <label>Idioma <select name="idioma"><option value="">Todos</option></select></label>
+          <label>Idioma <select name="idioma"><option value="">Principais</option></select></label>
           <label>Duração <select name="duracao"><option value="">Qualquer</option><option value="curto">Menos de 15 min</option><option value="medio">15 a 30 min</option><option value="longo">30 min ou mais</option></select></label>
           <label>Receita mínima <select name="minReceita"><option value="">Qualquer</option><option value="500">US$ 500</option><option value="2000">US$ 2 mil</option><option value="10000">US$ 10 mil</option></select></label>
           <label class="marcar"><input type="checkbox" name="todos" value="1"> Incluir os não virais</label>

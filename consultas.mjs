@@ -4,7 +4,8 @@ export const POR_PAGINA = 24;
 
 function enriquecer(v, base, config, agora) {
   const canal = base.canais[v.canalId];
-  const idioma = v.idioma || base.idiomaCanal?.[v.canalId] || "";
+  // Título em devanágari marcado como inglês é híndi.
+  const idioma = /[\u0900-\u097F]/.test(v.titulo) ? "hi" : v.idioma || base.idiomaCanal?.[v.canalId] || "";
   const fator = config.fatorRpmIdioma?.[idioma] ?? 1;
   const [min, max] = (config.nichos[canal.nicho]?.rpm ?? [1, 3]).map(r => r * fator);
   return {
@@ -23,6 +24,7 @@ function filtrar(base, config, p, agora) {
   const faixa = { curto: [0, 900], medio: [900, 1800], longo: [1800, Infinity] }[p.get("duracao")];
   const minReceita = Number(p.get("minReceita")) || 0;
   const ids = p.has("ids") ? new Set(p.get("ids").split(",")) : null;
+  const padrao = config.idiomasPadrao ?? config.idiomas;
   const envios = {};
   for (const v of Object.values(base.videos)) envios[v.canalId] = (envios[v.canalId] ?? 0) + 1;
   const lista = Object.values(base.videos)
@@ -31,7 +33,7 @@ function filtrar(base, config, p, agora) {
     .filter(v =>
       (ids ? ids.has(v.id) : p.get("todos") === "1" || (v.multiplicador >= config.multiplicadorViral && v.views >= config.minViews && envios[v.canalId] >= (config.minVideosCanal ?? 1))) &&
       // Sem idioma escolhido, vale a lista do config.json; vídeo sem idioma declarado passa.
-      (ids || p.get("idioma") || !v.idioma || !config.idiomas?.length || config.idiomas.includes(v.idioma)) &&
+      (ids || p.get("idioma") || !v.idioma || !padrao?.length || padrao.includes(v.idioma)) &&
       (!p.get("nicho") || v.nicho === p.get("nicho")) &&
       (!p.get("idioma") || v.idioma === p.get("idioma")) &&
       (!p.get("canal") || v.canalId === p.get("canal")) &&
@@ -52,7 +54,7 @@ function filtrar(base, config, p, agora) {
     const sorte = new Map(lista.map(v => [v.id, [...semente + v.id].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261) >>> 0]));
     return lista.sort((a, b) => sorte.get(a.id) - sorte.get(b.id));
   }
-  return lista.sort(ordens[p.get("ordem")] ?? ordens.receita);
+  return lista.sort(ordens[p.get("ordem")] ?? ordens.fora);
 }
 
 export function listarVideos(base, config, p, agora = Date.now()) {
@@ -85,6 +87,7 @@ export function resumir(base, config, p, agora = Date.now()) {
     videos: tudo.length,
     canais: new Set(tudo.map(v => v.canalId)).size,
     receita: tudo.reduce((s, v) => s + (v.receitaMin + v.receitaMax) / 2, 0),
+    fortes: tudo.filter(v => v.multiplicador >= 10).length,
     semana: tudo.filter(v => agora - Date.parse(v.data) <= 7 * DIA).length,
     nichos: Object.entries(nichos).sort((a, b) => b[1] - a[1]),
   };

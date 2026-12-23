@@ -27,6 +27,16 @@
         3.6
       ],
       "busca": {
+        "pt": [
+          "e se você pudesse animação",
+          "curiosidades explicadas"
+        ],
+        "es": [
+          "y si pudieras animación"
+        ],
+        "fr": [
+          "et si tu pouvais animation"
+        ],
         "de": [
           "was wäre wenn erklärt animation"
         ],
@@ -51,6 +61,15 @@
         3.0
       ],
       "busca": {
+        "pt": [
+          "relatos de terror narrados"
+        ],
+        "es": [
+          "historias de terror narradas"
+        ],
+        "fr": [
+          "histoires d'horreur racontées"
+        ],
         "de": [
           "wahre horrorgeschichten erzählt"
         ],
@@ -75,6 +94,15 @@
         5.4
       ],
       "busca": {
+        "pt": [
+          "história esquecida documentário"
+        ],
+        "es": [
+          "historia olvidada documental"
+        ],
+        "fr": [
+          "histoire oubliée documentaire"
+        ],
         "de": [
           "geschichte doku erklärt"
         ],
@@ -99,6 +127,15 @@
         5.9
       ],
       "busca": {
+        "pt": [
+          "universo explicado documentário"
+        ],
+        "es": [
+          "documental del espacio explicado"
+        ],
+        "fr": [
+          "documentaire espace expliqué"
+        ],
         "de": [
           "weltraum doku erklärt"
         ],
@@ -123,6 +160,15 @@
         6.0
       ],
       "busca": {
+        "pt": [
+          "megaconstruções explicadas"
+        ],
+        "es": [
+          "megaconstrucciones explicadas"
+        ],
+        "fr": [
+          "mégaprojets expliqués"
+        ],
         "de": [
           "megaprojekte erklärt"
         ],
@@ -147,6 +193,15 @@
         9.5
       ],
       "busca": {
+        "pt": [
+          "ascensão e queda da empresa"
+        ],
+        "es": [
+          "auge y caída de la empresa"
+        ],
+        "fr": [
+          "grandeur et chute entreprise"
+        ],
         "de": [
           "aufstieg und fall firma doku"
         ],
@@ -171,6 +226,15 @@
         4.8
       ],
       "busca": {
+        "pt": [
+          "caso criminal documentário narrado"
+        ],
+        "es": [
+          "casos criminales reales narrados"
+        ],
+        "fr": [
+          "affaire criminelle racontée"
+        ],
         "de": [
           "true crime deutsch fall"
         ],
@@ -194,6 +258,15 @@
         5.5
       ],
       "busca": {
+        "pt": [
+          "geopolítica explicada no mapa"
+        ],
+        "es": [
+          "geopolítica explicada con mapas"
+        ],
+        "fr": [
+          "géopolitique expliquée carte"
+        ],
         "de": [
           "geopolitik erklärt karte"
         ],
@@ -218,6 +291,16 @@
         3.2
       ],
       "busca": {
+        "pt": [
+          "histórias da bíblia explicadas",
+          "mitologia explicada"
+        ],
+        "es": [
+          "mitología explicada"
+        ],
+        "fr": [
+          "mythologie expliquée"
+        ],
         "de": [
           "mythologie erklärt"
         ],
@@ -242,6 +325,16 @@
         6.0
       ],
       "busca": {
+        "pt": [
+          "psicologia das pessoas que",
+          "estoicismo lições"
+        ],
+        "es": [
+          "psicología de las personas que"
+        ],
+        "fr": [
+          "psychologie des personnes qui"
+        ],
         "de": [
           "psychologie erklärt verhalten"
         ],
@@ -266,6 +359,15 @@
         3.0
       ],
       "busca": {
+        "pt": [
+          "curiosidades sobre animais documentário"
+        ],
+        "es": [
+          "documental de animales curiosidades"
+        ],
+        "fr": [
+          "documentaire animaux insolites"
+        ],
         "de": [
           "tiere doku erklärt"
         ],
@@ -289,6 +391,15 @@
         6.5
       ],
       "busca": {
+        "pt": [
+          "o que acontece com seu corpo"
+        ],
+        "es": [
+          "qué le pasa a tu cuerpo"
+        ],
+        "fr": [
+          "que se passe-t-il dans votre corps"
+        ],
         "de": [
           "was passiert mit deinem körper"
         ],
@@ -312,6 +423,15 @@
         7.0
       ],
       "busca": {
+        "pt": [
+          "inteligência artificial explicada"
+        ],
+        "es": [
+          "inteligencia artificial explicada"
+        ],
+        "fr": [
+          "intelligence artificielle expliquée"
+        ],
         "de": [
           "künstliche intelligenz erklärt"
         ],
@@ -335,6 +455,15 @@
         5.2
       ],
       "busca": {
+        "pt": [
+          "países mais estranhos do mundo"
+        ],
+        "es": [
+          "países más extraños del mundo"
+        ],
+        "fr": [
+          "pays les plus étranges du monde"
+        ],
         "de": [
           "seltsamste orte der welt"
         ],
@@ -358,6 +487,15 @@
         4.5
       ],
       "busca": {
+        "pt": [
+          "história de sobrevivência real"
+        ],
+        "es": [
+          "historia real de supervivencia"
+        ],
+        "fr": [
+          "histoire de survie vraie"
+        ],
         "de": [
           "überlebensgeschichte katastrophe doku"
         ],
@@ -381,6 +519,15 @@
         10.0
       ],
       "busca": {
+        "pt": [
+          "hábitos com dinheiro que te deixam pobre"
+        ],
+        "es": [
+          "hábitos de dinero que te mantienen pobre"
+        ],
+        "fr": [
+          "habitudes qui vous gardent pauvre argent"
+        ],
         "de": [
           "geld sparen und investieren erklärt"
         ],
@@ -409,5 +556,13 @@
     "tr": 0.2,
     "uk": 0.15,
     "hi": 0.12
-  }
+  },
+  "idiomasPadrao": [
+    "pt",
+    "en",
+    "es",
+    "fr",
+    "de",
+    "uk"
+  ]
 }

@@ -28,6 +28,17 @@ O Gemini recebe o link e assiste ao vídeo. Só vídeos públicos. Cada análise
 
 Abra um vídeo e clique em **Salvar nas minhas ideias** para anotar e colar a análise. Tudo fica em `data/ideias.json`; para ter uma cópia, copie esse arquivo.
 
+## Publicar de graça (GitHub Pages)
+
+O site publicado é só de consulta: busca, filtros, temas e análise no Gemini. As ideias ficam no navegador de quem visita. Raio-X, coleta manual e ocultar canal continuam só no computador.
+
+1. Crie um repositório **público** vazio no GitHub e envie este projeto. `.env` e `data/` ficam de fora.
+2. Em **Settings → Secrets and variables → Actions**, crie o segredo `YOUTUBE_API_KEY`.
+3. Em **Settings → Pages**, escolha **GitHub Actions** como origem.
+4. Em **Actions → Atualizar o Filão → Run workflow**. Depois ele roda uma vez por dia.
+
+O GitHub desliga agendamentos de repositórios sem atividade por 60 dias; se acontecer, reative na aba Actions.
+
 ## Como decide
 - **Descoberta:** busca os vídeos mais vistos dos últimos 30 dias para cada termo de `config.json`.
 - **Acompanhamento:** relê os 50 envios mais recentes de cada canal conhecido.

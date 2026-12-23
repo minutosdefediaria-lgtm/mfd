@@ -1,0 +1,46 @@
+name: Atualizar o Filão
+
+on:
+  schedule:
+    - cron: "17 9 * * *" # todo dia, 06h17 de Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency: filao
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Recuperar a base anterior
+        run: |
+          mkdir -p data
+          if git fetch --depth 1 origin dados; then git show FETCH_HEAD:base.json > data/base.json; fi
+      - name: Coletar e gerar o site
+        run: node nuvem.mjs
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      - name: Guardar a base (um único commit, para o repositório não crescer)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir /tmp/dados && cp data/base.json /tmp/dados/ && cd /tmp/dados
+          git init -q && git add base.json
+          git -c user.name=filao -c user.email=filao@users.noreply.github.com commit -qm "Base coletada"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:dados
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: publicar
+        uses: actions/deploy-pages@v4

@@ -134,3 +134,7 @@ export function temas(base, config, p, agora = Date.now()) {
   }
   return { total: itens.length, itens };
 }
+
+// Todos os virais, de qualquer idioma: é o que vai para o site publicado.
+export const virais = (base, config, agora = Date.now()) =>
+  filtrar(base, { ...config, idiomas: [], idiomasPadrao: [] }, new URLSearchParams(), agora);

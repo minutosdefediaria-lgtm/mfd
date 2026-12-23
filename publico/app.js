@@ -35,7 +35,11 @@ async function trazerFavoritos() {
   localStorage.setItem("filao:migrado", "1");
 }
 
+const estatico = !!document.querySelector('meta[name="filao-estatico"]');
+const apiLocal = estatico && (await (await import("./estatico.js")).criarApi());
+
 async function api(caminho, corpo) {
+  if (estatico) return apiLocal(caminho, corpo);
   const r = await fetch(caminho, corpo && { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(corpo) });
   const d = await r.json();
   if (!r.ok) throw new Error(d.erro);
@@ -52,7 +56,7 @@ async function atualizarStatus() {
   const quando = status.ultimaColeta ? `Última coleta: ${new Date(status.ultimaColeta).toLocaleString("pt-BR")}.` : "";
   $("#situacao").textContent = [
     status.demo ? "Dados de demonstração, fictícios." : quando,
-    status.temChave ? "" : "Para buscar no YouTube, coloque sua chave em filao/.env e reinicie.",
+    status.temChave || estatico ? "" : "Para buscar no YouTube, coloque sua chave em filao/.env e reinicie.",
     status.coletando ? "Coletando, isso leva alguns minutos…" : "",
     status.erro ?? "",
     "Receita é estimativa por nicho, não dado do canal.",
@@ -364,7 +368,7 @@ function abrir(v) {
     real && blocoConcorrencia(v),
     el("p", { className: "botoes" }, real && salvar, copiar,
       real && el("a", { className: "acao", href: `https://www.youtube.com/watch?v=${v.id}`, target: "_blank", rel: "noopener" }, "Abrir no YouTube"),
-      real && botao("Ocultar este canal", async () => {
+      real && !estatico && botao("Ocultar este canal", async () => {
         try { await api("/api/ocultar", { canalId: v.canalId }); painel.close(); carregar(); }
         catch (e) { $("#conteudo").append(el("p", {}, e.message)); }
       })),
@@ -454,6 +458,10 @@ $("#raiox").addEventListener("submit", async e => {
   } catch (err) { estado.textContent = err.message; }
 });
 
+if (estatico) {
+  // O site publicado é só de consulta.
+  for (const s of ["#coletar", "#ocultos", "[data-aba=raiox]", ".marcar"]) $(s).hidden = true;
+}
 await atualizarStatus();
 await trazerFavoritos().then(lerIdeias).catch(() => {});
 trocar("videos");

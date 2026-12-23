@@ -118,3 +118,5 @@ dialog .numeros dd { font-size: 1.2rem; }
 /* Sem isto, os rádios escondidos escapam da rolagem e alargam a página. */
 .ficha, .periodo label, .periodo { position: relative; }
 .periodo { min-width: 0; max-width: 100%; overflow-x: auto; }
+.mini.semposicao { grid-template-columns: 7rem minmax(0, 1fr); }
+dialog h3 { font-size: 1rem; margin: 1.5rem 0 .25rem; }

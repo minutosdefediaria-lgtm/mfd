@@ -244,7 +244,8 @@ function blocoAnalise(v) {
 
 function abrir(v) {
   const real = !v.id.startsWith("demo-");
-  const salvar = botao(favoritos().includes(v.id) ? "Remover dos favoritos" : "Salvar nos favoritos", () => { alternarFavorito(v.id); painel.close(); if (aba === "favoritos") carregar(); });
+  const rotuloFavorito = () => favoritos().includes(v.id) ? "Remover dos favoritos" : "Salvar nos favoritos";
+  const salvar = botao(rotuloFavorito(), () => { alternarFavorito(v.id); salvar.textContent = rotuloFavorito(); if (aba === "favoritos") carregar(); });
   const copiar = botao("Copiar instrução para sua IA", async () => {
     try { await navigator.clipboard.writeText(instrucao(v)); copiar.textContent = "Copiado"; }
     catch { $("#conteudo").append(el("pre", {}, instrucao(v))); }
@@ -267,8 +268,21 @@ function abrir(v) {
         catch (e) { $("#conteudo").append(el("p", {}, e.message)); }
       })),
     ...(real && status.iaApi ? blocoAnalise(v) : [])].filter(Boolean));
+  painel.dataset.id = v.id;
   painel.showModal();
   painel.scrollTop = 0;
+  if (real) sugestoes(v).catch(() => {});
+}
+
+async function sugestoes(v) {
+  const buscar = async filtros => (await api(`/api/videos?${new URLSearchParams(filtros)}`)).itens.filter(x => x.id !== v.id);
+  const doCanal = (await buscar({ canal: v.canalId, todos: "1", ordem: "views" })).slice(0, 4);
+  const parecidos = (await buscar({ nicho: v.nicho, idioma: v.idioma, ordem: "fora", dias: "90" })).filter(x => x.canalId !== v.canalId).slice(0, 4);
+  if (painel.dataset.id !== v.id) return; // o usuário já abriu outro
+  const bloco = (titulo, videos) => videos.length ? [el("h3", {}, titulo), el("ol", {}, ...videos.map(x => el("li", {},
+    el("button", { type: "button", className: "mini semposicao", onclick: () => abrir(x) }, capa(x),
+      el("span", {}, el("b", {}, x.titulo), el("small", {}, `${curto.format(x.views)} views · ${num(x.multiplicador)}× o normal`))))))] : [];
+  $("#conteudo").append(...bloco("Mais deste canal", doCanal), ...bloco("Parecidos de outros canais", parecidos));
 }
 
 function trocar(nova) {

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Filão — ache o vídeo fora da curva</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+  <header>
+    <div class="largura">
+      <a class="marca" href="/">filão<span>.</span></a>
+      <nav aria-label="Seções">
+        <button type="button" data-aba="videos">Vídeos</button>
+        <button type="button" data-atalho="semana">Bombando 7 dias</button>
+        <button type="button" data-atalho="vistos">Mais vistos</button>
+        <button type="button" data-aba="canais">Canais</button>
+        <button type="button" data-aba="favoritos">Favoritos</button>
+        <button type="button" data-aba="raiox">Raio-X</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="topo">
+      <div class="largura">
+        <h1>Encontre um vídeo que estourou <span>para se inspirar no seu canal</span></h1>
+        <p>Vídeos que renderam muito acima do normal do próprio canal. Escolha um, veja os números e peça a análise.</p>
+        <input type="search" id="busca" name="q" form="filtros" placeholder="Busque um tema ou canal. Ex.: China, guerra, mistério" aria-label="Buscar">
+        <div id="populares"></div>
+        <dl id="numeros" class="numeros"></dl>
+      </div>
+    </section>
+
+    <section id="semana" class="largura" hidden>
+      <div class="cabeca">
+        <div><h2>Bombando nos últimos 7 dias</h2><p class="nota">Os que mais ganham views por dia entre os publicados na semana.</p></div>
+        <button type="button" class="acao" id="ver-semana">Ver todos</button>
+      </div>
+      <div class="vitrine"><div id="destaque"></div><ol id="ranking"></ol></div>
+    </section>
+
+    <section id="todos" class="largura">
+      <div class="cabeca"><h2 id="titulo-lista">Todos os vídeos</h2><span class="nota" id="total"></span></div>
+
+      <form id="filtros">
+        <div class="barra">
+          <fieldset class="periodo">
+            <legend>Período</legend>
+            <label><input type="radio" name="dias" value="7"><span>7 dias</span></label>
+            <label><input type="radio" name="dias" value="30"><span>30 dias</span></label>
+            <label><input type="radio" name="dias" value="90" checked><span>3 meses</span></label>
+            <label><input type="radio" name="dias" value="365"><span>12 meses</span></label>
+            <label><input type="radio" name="dias" value=""><span>Sempre</span></label>
+          </fieldset>
+          <select name="ordem" aria-label="Ordenar"><option value="receita">Maior receita</option><option value="views">Mais views</option><option value="recentes">Mais recentes</option><option value="ritmo">Views por dia</option><option value="fora">Mais acima do normal</option><option value="aleatorio">Embaralhado</option></select>
+          <button type="button" class="acao" id="embaralhar">Embaralhar</button>
+          <button type="button" class="acao forte" id="mais-filtros" aria-expanded="false" aria-controls="extras">Filtros</button>
+        </div>
+        <div id="extras" hidden>
+          <label>Idioma <select name="idioma"><option value="">Todos</option></select></label>
+          <label>Duração <select name="duracao"><option value="">Qualquer</option><option value="curto">Menos de 15 min</option><option value="medio">15 a 30 min</option><option value="longo">30 min ou mais</option></select></label>
+          <label>Receita mínima <select name="minReceita"><option value="">Qualquer</option><option value="500">US$ 500</option><option value="2000">US$ 2 mil</option><option value="10000">US$ 10 mil</option></select></label>
+          <label class="marcar"><input type="checkbox" name="todos" value="1"> Incluir os não virais</label>
+        </div>
+        <div id="nichos" role="radiogroup" aria-label="Nicho"></div>
+      </form>
+
+      <form id="raiox" hidden>
+        <label>Link do canal <input name="canal" required placeholder="https://youtube.com/@nomedocanal"></label>
+        <button class="acao forte">Analisar</button>
+      </form>
+
+      <p id="estado" role="status">Carregando…</p>
+      <ol id="lista" class="grade"></ol>
+      <p class="centro"><button type="button" class="acao" id="mais" hidden>Carregar mais</button></p>
+    </section>
+  </main>
+
+  <footer class="largura">
+    <p class="nota" id="situacao"></p>
+    <button type="button" class="acao" id="coletar">Coletar vídeos agora</button>
+  </footer>
+
+  <dialog id="painel" aria-labelledby="painel-titulo">
+    <button type="button" class="acao" id="fechar">Fechar</button>
+    <div id="conteudo"></div>
+  </dialog>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

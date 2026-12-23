@@ -1,0 +1,413 @@
+{
+  "modeloIA": "gemini-3.8-flash",
+  "analiseApi": false,
+  "idiomaBusca": "en",
+  "diasDescoberta": 30,
+  "maxBuscasPorColeta": 30,
+  "maxInscritos": 2000000,
+  "minViews": 50000,
+  "multiplicadorViral": 2,
+  "minMinutos": 4,
+  "idiomas": [
+    "en",
+    "pt",
+    "es",
+    "fr",
+    "de",
+    "uk",
+    "tr",
+    "hi"
+  ],
+  "medianaMinima": 5000,
+  "minVideosCanal": 4,
+  "nichos": {
+    "Curiosidades": {
+      "rpm": [
+        1.0,
+        3.6
+      ],
+      "busca": {
+        "de": [
+          "was wäre wenn erklärt animation"
+        ],
+        "tr": [
+          "ya olsaydı animasyon"
+        ],
+        "uk": [
+          "що якби анімація"
+        ],
+        "hi": [
+          "क्या होगा अगर एनिमेशन"
+        ],
+        "en": [
+          "what if you could",
+          "explained facts documentary"
+        ]
+      }
+    },
+    "Terror": {
+      "rpm": [
+        0.9,
+        3.0
+      ],
+      "busca": {
+        "de": [
+          "wahre horrorgeschichten erzählt"
+        ],
+        "tr": [
+          "korku hikayeleri seslendirme"
+        ],
+        "uk": [
+          "страшні історії українською"
+        ],
+        "hi": [
+          "डरावनी कहानी"
+        ],
+        "en": [
+          "scary stories narration",
+          "unsolved horror story"
+        ]
+      }
+    },
+    "História": {
+      "rpm": [
+        1.6,
+        5.4
+      ],
+      "busca": {
+        "de": [
+          "geschichte doku erklärt"
+        ],
+        "tr": [
+          "tarih belgeseli anlatım"
+        ],
+        "uk": [
+          "історія документальний фільм"
+        ],
+        "hi": [
+          "इतिहास की कहानी"
+        ],
+        "en": [
+          "forgotten history documentary",
+          "ancient civilization explained"
+        ]
+      }
+    },
+    "Ciência": {
+      "rpm": [
+        1.6,
+        5.9
+      ],
+      "busca": {
+        "de": [
+          "weltraum doku erklärt"
+        ],
+        "tr": [
+          "uzay belgeseli"
+        ],
+        "uk": [
+          "космос документальний"
+        ],
+        "hi": [
+          "अंतरिक्ष के रहस्य"
+        ],
+        "en": [
+          "space documentary explained",
+          "deep ocean documentary"
+        ]
+      }
+    },
+    "Engenharia": {
+      "rpm": [
+        1.8,
+        6.0
+      ],
+      "busca": {
+        "de": [
+          "megaprojekte erklärt"
+        ],
+        "tr": [
+          "mega projeler belgesel"
+        ],
+        "uk": [
+          "мегаспоруди світу"
+        ],
+        "hi": [
+          "मेगा प्रोजेक्ट"
+        ],
+        "en": [
+          "megaprojects explained",
+          "how it was built engineering"
+        ]
+      }
+    },
+    "Dinheiro": {
+      "rpm": [
+        2.8,
+        9.5
+      ],
+      "busca": {
+        "de": [
+          "aufstieg und fall firma doku"
+        ],
+        "tr": [
+          "şirketin yükselişi ve çöküşü"
+        ],
+        "uk": [
+          "як збанкрутувала компанія"
+        ],
+        "hi": [
+          "बिजनेस केस स्टडी"
+        ],
+        "en": [
+          "rise and fall of company",
+          "economics explained story"
+        ]
+      }
+    },
+    "Crimes reais": {
+      "rpm": [
+        1.4,
+        4.8
+      ],
+      "busca": {
+        "de": [
+          "true crime deutsch fall"
+        ],
+        "tr": [
+          "gerçek suç hikayesi"
+        ],
+        "uk": [
+          "реальні злочини історія"
+        ],
+        "hi": [
+          "सच्ची क्राइम स्टोरी"
+        ],
+        "en": [
+          "true crime documentary case"
+        ]
+      }
+    },
+    "Guerra e geopolítica": {
+      "rpm": [
+        1.6,
+        5.5
+      ],
+      "busca": {
+        "de": [
+          "geopolitik erklärt karte"
+        ],
+        "tr": [
+          "jeopolitik analiz harita"
+        ],
+        "uk": [
+          "геополітика пояснення карта"
+        ],
+        "hi": [
+          "भू राजनीति विश्लेषण"
+        ],
+        "en": [
+          "geopolitics explained map",
+          "military history battle animated"
+        ]
+      }
+    },
+    "Mitologia e religião": {
+      "rpm": [
+        0.9,
+        3.2
+      ],
+      "busca": {
+        "de": [
+          "mythologie erklärt"
+        ],
+        "tr": [
+          "mitoloji hikayeleri"
+        ],
+        "uk": [
+          "міфологія пояснення"
+        ],
+        "hi": [
+          "पौराणिक कथा"
+        ],
+        "en": [
+          "mythology explained",
+          "bible stories explained"
+        ]
+      }
+    },
+    "Psicologia e filosofia": {
+      "rpm": [
+        1.8,
+        6.0
+      ],
+      "busca": {
+        "de": [
+          "psychologie erklärt verhalten"
+        ],
+        "tr": [
+          "psikoloji insan davranışları"
+        ],
+        "uk": [
+          "психологія поведінки людей"
+        ],
+        "hi": [
+          "मनोविज्ञान के तथ्य"
+        ],
+        "en": [
+          "psychology of people who",
+          "stoicism philosophy lessons"
+        ]
+      }
+    },
+    "Animais e natureza": {
+      "rpm": [
+        0.9,
+        3.0
+      ],
+      "busca": {
+        "de": [
+          "tiere doku erklärt"
+        ],
+        "tr": [
+          "vahşi hayvanlar belgeseli"
+        ],
+        "uk": [
+          "дикі тварини документальний"
+        ],
+        "hi": [
+          "जंगली जानवर रहस्य"
+        ],
+        "en": [
+          "animal facts documentary"
+        ]
+      }
+    },
+    "Saúde e corpo": {
+      "rpm": [
+        1.8,
+        6.5
+      ],
+      "busca": {
+        "de": [
+          "was passiert mit deinem körper"
+        ],
+        "tr": [
+          "vücudunuza ne olur"
+        ],
+        "uk": [
+          "що відбувається з вашим тілом"
+        ],
+        "hi": [
+          "शरीर के साथ क्या होता है"
+        ],
+        "en": [
+          "what happens to your body"
+        ]
+      }
+    },
+    "Tecnologia e IA": {
+      "rpm": [
+        2.0,
+        7.0
+      ],
+      "busca": {
+        "de": [
+          "künstliche intelligenz erklärt"
+        ],
+        "tr": [
+          "yapay zeka anlatım"
+        ],
+        "uk": [
+          "штучний інтелект пояснення"
+        ],
+        "hi": [
+          "आर्टिफिशियल इंटेलिजेंस"
+        ],
+        "en": [
+          "artificial intelligence explained story"
+        ]
+      }
+    },
+    "Geografia e países": {
+      "rpm": [
+        1.6,
+        5.2
+      ],
+      "busca": {
+        "de": [
+          "seltsamste orte der welt"
+        ],
+        "tr": [
+          "dünyanın en ilginç ülkeleri"
+        ],
+        "uk": [
+          "найдивніші країни світу"
+        ],
+        "hi": [
+          "दुनिया के अजीब देश"
+        ],
+        "en": [
+          "strangest countries and borders"
+        ]
+      }
+    },
+    "Sobrevivência e desastres": {
+      "rpm": [
+        1.3,
+        4.5
+      ],
+      "busca": {
+        "de": [
+          "überlebensgeschichte katastrophe doku"
+        ],
+        "tr": [
+          "hayatta kalma hikayesi"
+        ],
+        "uk": [
+          "історія виживання катастрофа"
+        ],
+        "hi": [
+          "सर्वाइवल की सच्ची कहानी"
+        ],
+        "en": [
+          "survival story disaster documentary"
+        ]
+      }
+    },
+    "Finanças pessoais": {
+      "rpm": [
+        3.0,
+        10.0
+      ],
+      "busca": {
+        "de": [
+          "geld sparen und investieren erklärt"
+        ],
+        "tr": [
+          "para biriktirme ve yatırım"
+        ],
+        "uk": [
+          "як заощаджувати та інвестувати"
+        ],
+        "hi": [
+          "पैसे कैसे बचाएं"
+        ],
+        "en": [
+          "money habits that keep you poor"
+        ]
+      }
+    }
+  },
+  "maxCanaisPorColeta": 1500,
+  "fatorRpmIdioma": {
+    "en": 1,
+    "de": 0.9,
+    "fr": 0.6,
+    "es": 0.35,
+    "pt": 0.25,
+    "tr": 0.2,
+    "uk": 0.15,
+    "hi": 0.12
+  }
+}

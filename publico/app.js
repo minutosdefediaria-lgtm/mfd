@@ -184,7 +184,7 @@ function cartaoCanal(c) {
   return el("li", {}, el("button", { type: "button", className: "cartao canal", onclick: () => { canalEscolhido = c; trocar("videos"); } },
     c.avatar ? el("img", { src: c.avatar, alt: "", className: "avatar", loading: "lazy" }) : el("span", { className: "avatar" }),
     el("b", { className: "nome" }, c.nome),
-    el("small", {}, `${c.nicho} · ${curto.format(c.inscritos)} inscritos`),
+    el("small", {}, `${c.nicho} · ${curto.format(c.inscritos)} inscritos${c.criadoEm ? ` · criado ${ha(c.criadoEm)}` : ""}`),
     el("small", { className: "dados" }, el("b", {}, `${num(c.virais)} virais`), el("span", {}, `${curto.format(c.views)} views`), el("span", {}, `${num(c.virais30d)} em 30 dias`))));
 }
 

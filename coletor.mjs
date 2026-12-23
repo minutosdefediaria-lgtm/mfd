@@ -62,7 +62,7 @@ export async function atualizarCanais(api, config, base, nichoPorId, { semLimite
       base.canais[c.id] = {
         ...base.canais[c.id],
         id: c.id, nome: c.snippet.title, avatar: c.snippet.thumbnails?.default?.url ?? "",
-        nicho: base.canais[c.id]?.nicho ?? nichoPorId[c.id], inscritos, mediana: tipico, atualizadoEm: Date.now(),
+        nicho: base.canais[c.id]?.nicho ?? nichoPorId[c.id], inscritos, criadoEm: c.snippet.publishedAt, mediana: tipico, atualizadoEm: Date.now(),
       };
       for (const v of longos) {
         const views = Number(v.statistics?.viewCount ?? 0);

@@ -9,7 +9,7 @@ function enriquecer(v, base, config, agora) {
   const fator = config.fatorRpmIdioma?.[idioma] ?? 1;
   const [min, max] = (config.nichos[canal.nicho]?.rpm ?? [1, 3]).map(r => r * fator);
   return {
-    ...v, idioma, canal: canal.nome, nicho: canal.nicho,
+    ...v, idioma, canal: canal.nome, nicho: canal.nicho, inscritos: canal.inscritos, canalCriadoEm: canal.criadoEm,
     // Piso na mediana: canal quase sem público gerava multiplicadores de milhares.
     rpmMin: +min.toFixed(1), rpmMax: +max.toFixed(1),
     multiplicador: +(v.views / Math.max(canal.mediana, config.medianaMinima ?? 1)).toFixed(1),
@@ -35,6 +35,8 @@ function filtrar(base, config, p, agora) {
       // Sem idioma escolhido, vale a lista do config.json; vídeo sem idioma declarado passa.
       (ids || p.get("idioma") || !v.idioma || !padrao?.length || padrao.includes(v.idioma)) &&
       (!p.get("nicho") || v.nicho === p.get("nicho")) &&
+      (p.get("perfil") !== "pequeno" || v.inscritos < 100000) &&
+      (p.get("perfil") !== "novo" || agora - Date.parse(v.canalCriadoEm) <= 365 * DIA) &&
       (!p.get("idioma") || v.idioma === p.get("idioma")) &&
       (!p.get("canal") || v.canalId === p.get("canal")) &&
       (!dias || agora - Date.parse(v.data) <= dias * DIA) &&

@@ -7,6 +7,8 @@ Encontra vídeos longos que renderam muito acima da mediana do próprio canal. R
 2. Copie `.env.example` para `.env` e cole a chave depois de `YOUTUBE_API_KEY=`. Não envie a chave a ninguém.
 3. `node servidor.mjs` e abra http://127.0.0.1:4317
 
+No Windows, também dá para clicar duas vezes em `Abrir Filao.cmd`.
+
 A coleta roda ao abrir o servidor, se a última tiver mais de um dia, e pelo botão **Coletar agora**.
 
 ## Análise no app do Gemini (grátis)
@@ -25,7 +27,7 @@ O Gemini recebe o link e assiste ao vídeo. Só vídeos públicos. Cada análise
 ## Como decide
 - **Descoberta:** busca os vídeos mais vistos dos últimos 30 dias para cada termo de `config.json`.
 - **Acompanhamento:** relê os 50 envios mais recentes de cada canal conhecido.
-- **Viral:** pelo menos 2× a mediana desses envios e 50 mil views, em canal com 4 ou mais vídeos longos. A mediana tem piso de 5 mil. Só inglês, português, espanhol e francês aparecem por padrão. Tudo ajustável em `config.json`.
+- **Viral:** pelo menos 2× a mediana desses envios e 50 mil views, em canal com 4 ou mais vídeos longos. A mediana tem piso de 5 mil. Os idiomas que aparecem estão na lista `idiomas`. Tudo ajustável em `config.json`.
 - **Receita:** views ÷ 1.000 × faixa de RPM do nicho. São palpites seus em `config.json`, não dados do canal.
 - **Canal sem rosto:** não dá para detectar automaticamente. Use **Ocultar este canal**.
 

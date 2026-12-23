@@ -340,3 +340,18 @@ $("#raiox").addEventListener("submit", async e => {
 
 await atualizarStatus();
 trocar("videos");
+
+async function verOcultos() {
+  const canais = await api("/api/ocultos");
+  painel.dataset.id = "";
+  $("#conteudo").replaceChildren(
+    el("h2", { id: "painel-titulo" }, "Canais ocultos"),
+    !canais.length && el("p", {}, "Nenhum canal oculto."),
+    ...canais.map(c => el("p", { className: "botoes" }, el("span", {}, c.nome), botao("Mostrar de novo", async () => {
+      await api("/api/ocultar", { canalId: c.canalId, ocultar: false });
+      carregar();
+      verOcultos();
+    }))));
+  painel.showModal();
+}
+$("#ocultos").addEventListener("click", () => verOcultos().catch(e => { estado.textContent = e.message; }));

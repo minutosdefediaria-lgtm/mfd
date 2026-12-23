@@ -51,6 +51,9 @@ test("coleta, marca o viral e ignora vídeo curto", async t => {
   assert.equal((await get("/api/videos?q=VIDEO")).total, 1);
   await post("/api/ocultar", { canalId });
   assert.equal((await get("/api/videos?todos=1")).total, 0);
+  assert.equal((await get("/api/ocultos"))[0].canalId, canalId);
+  await post("/api/ocultar", { canalId, ocultar: false });
+  assert.equal((await get("/api/videos?todos=1")).total, 4);
 });
 
 test("raio-x e proteções", async t => {

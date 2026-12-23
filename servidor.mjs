@@ -98,7 +98,7 @@ export async function criarServidor({ config, base, api, analisar = null, salvar
         if (rota === "/api/ocultar") {
           if (ocupado) return json(409, { erro: "Espere a coleta terminar." });
           if (!Object.hasOwn(base.canais, corpo.canalId)) return json(404, { erro: "Canal de demonstração ou desconhecido." });
-          base.canais[corpo.canalId].oculto = true;
+          base.canais[corpo.canalId].oculto = corpo.ocultar !== false;
           await salvar(base);
           return json(200, { ok: true });
         }
@@ -112,6 +112,7 @@ export async function criarServidor({ config, base, api, analisar = null, salvar
           nichos: Object.keys(config.nichos), idiomas: [...new Set([...Object.values(b.videos).map(v => v.idioma), ...Object.values(b.idiomaCanal ?? {})])].filter(v => config.idiomas.includes(v)).sort() });
       }
       if (rota === "/api/analise") return json(200, base.analises?.[url.searchParams.get("id")] ?? null);
+      if (rota === "/api/ocultos") return json(200, Object.values(base.canais).filter(c => c.oculto).map(c => ({ canalId: c.id, nome: c.nome })));
       if (rota === "/api/videos") return json(200, listarVideos(visivel(), config, url.searchParams));
       if (rota === "/api/resumo") return json(200, resumir(visivel(), config, url.searchParams));
       if (rota === "/api/canais") return json(200, listarCanais(visivel(), config, url.searchParams));

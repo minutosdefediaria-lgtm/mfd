@@ -308,6 +308,18 @@ function camposDaIdeia(id, ideia) {
   ];
 }
 
+// Ver se o tema já foi feito em português antes de investir nele.
+function blocoConcorrencia(v) {
+  const caixa = el("input", { type: "search", value: v.titulo, "ariaLabel": "Tema em português" });
+  const abrirAba = url => window.open(url, "_blank", "noopener,noreferrer");
+  return el("div", { className: "concorrencia" },
+    el("h3", {}, "Já existe em português?"),
+    el("p", { className: "nota" }, "Traduza o título, escreva o tema na caixa e veja quem já fez."),
+    el("div", { className: "botoes" }, caixa,
+      botao("Traduzir título", () => abrirAba(`https://translate.google.com/?${new URLSearchParams({ sl: "auto", tl: "pt", text: v.titulo, op: "translate" })}`)),
+      botao("Buscar no YouTube", () => abrirAba(`https://www.youtube.com/results?${new URLSearchParams({ search_query: caixa.value })}`))));
+}
+
 function abrir(v) {
   const real = !v.id.startsWith("demo-");
   const meuBloco = el("div", { className: "ideia" });
@@ -349,6 +361,7 @@ function abrir(v) {
       dado("acima do normal", `${num(v.multiplicador)}×`),
       dado("receita estimada", `${dolar(v.receitaMin)} a ${dolar(v.receitaMax)}`)),
     ...(real ? blocoGratis(v) : []),
+    real && blocoConcorrencia(v),
     el("p", { className: "botoes" }, real && salvar, copiar,
       real && el("a", { className: "acao", href: `https://www.youtube.com/watch?v=${v.id}`, target: "_blank", rel: "noopener" }, "Abrir no YouTube"),
       real && botao("Ocultar este canal", async () => {

@@ -1,4 +1,5 @@
 const DIA = 864e5;
+const semAcento = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 export const POR_PAGINA = 24;
 
 function enriquecer(v, base, config, agora) {
@@ -17,7 +18,7 @@ function enriquecer(v, base, config, agora) {
 }
 
 function filtrar(base, config, p, agora) {
-  const q = (p.get("q") ?? "").trim().toLowerCase();
+  const q = semAcento((p.get("q") ?? "").trim());
   const dias = Number(p.get("dias")) || 0;
   const faixa = { curto: [0, 900], medio: [900, 1800], longo: [1800, Infinity] }[p.get("duracao")];
   const minReceita = Number(p.get("minReceita")) || 0;
@@ -37,7 +38,7 @@ function filtrar(base, config, p, agora) {
       (!dias || agora - Date.parse(v.data) <= dias * DIA) &&
       (!faixa || (v.segundos >= faixa[0] && v.segundos < faixa[1])) &&
       (v.receitaMin + v.receitaMax) / 2 >= minReceita &&
-      (!q || `${v.titulo} ${v.canal}`.toLowerCase().includes(q)));
+      (!q || semAcento(`${v.titulo} ${v.canal}`).includes(q)));
   const ordens = {
     receita: (a, b) => b.receitaMin + b.receitaMax - a.receitaMin - a.receitaMax,
     views: (a, b) => b.views - a.views,

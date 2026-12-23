@@ -48,6 +48,7 @@ test("coleta, marca o viral e ignora vídeo curto", async t => {
   assert.deepEqual(virais.itens.map(v => [v.id, v.multiplicador]), [["d", 9]]);
   assert.equal((await get("/api/videos?todos=1")).total, 4);
   assert.equal((await get("/api/canais")).itens[0].virais, 1);
+  assert.equal((await get("/api/videos?q=VIDEO")).total, 1);
   await post("/api/ocultar", { canalId });
   assert.equal((await get("/api/videos?todos=1")).total, 0);
 });

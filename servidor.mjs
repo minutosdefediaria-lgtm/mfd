@@ -50,7 +50,7 @@ export async function criarServidor({ config, base, api, analisar = null, salvar
     } finally { analisando = false; }
   }
 
-  async function raiox(entrada) {
+  async function raiox(entrada, escolhido) {
     const texto = String(entrada ?? "").trim();
     const id = texto.match(/UC[\w-]{22}/)?.[0];
     const handle = texto.match(/@[\w.-]{3,}/)?.[0];
@@ -59,9 +59,12 @@ export async function criarServidor({ config, base, api, analisar = null, salvar
       const r = await api("channels", { part: "id", ...(id ? { id } : { forHandle: handle }) });
       const canalId = r.items?.[0]?.id;
       if (!canalId) throw Object.assign(new Error("Canal não encontrado."), { http: 404 });
-      const nicho = base.canais[canalId]?.nicho ?? Object.keys(config.nichos)[0];
+      const valido = Object.hasOwn(config.nichos, escolhido ?? "") ? escolhido : null;
+      const nicho = valido ?? base.canais[canalId]?.nicho;
+      if (!nicho) throw Object.assign(new Error("Canal novo: escolha o nicho, ele define a estimativa de receita."), { http: 400 });
       await atualizarCanais(api, config, base, { [canalId]: nicho }, { semLimite: true });
       await salvar(base);
+      if (valido && base.canais[canalId]) { base.canais[canalId].nicho = valido; await salvar(base); }
       const c = base.canais[canalId];
       if (!c) throw Object.assign(new Error("Esse canal não tem vídeos públicos."), { http: 404 });
       const recentes = Object.values(base.videos).filter(v => v.canalId === canalId && Date.now() - Date.parse(v.data) <= 30 * 864e5);
@@ -94,7 +97,7 @@ export async function criarServidor({ config, base, api, analisar = null, salvar
         const corpo = JSON.parse(texto || "{}");
         if (rota === "/api/coletar") return json(200, await coletarAgora());
         if (rota === "/api/analisar") return json(200, await analise(String(corpo.id ?? "")));
-        if (rota === "/api/raiox") return json(200, await raiox(corpo.canal));
+        if (rota === "/api/raiox") return json(200, await raiox(corpo.canal, corpo.nicho));
         if (rota === "/api/ocultar") {
           if (ocupado) return json(409, { erro: "Espere a coleta terminar." });
           if (!Object.hasOwn(base.canais, corpo.canalId)) return json(404, { erro: "Canal de demonstração ou desconhecido." });

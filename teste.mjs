@@ -58,7 +58,8 @@ test("coleta, marca o viral e ignora vídeo curto", async t => {
 
 test("raio-x e proteções", async t => {
   const { post } = await subir(t, apiFalsa);
-  const r = await (await post("/api/raiox", { canal: "youtube.com/@teste" })).json();
+  assert.equal((await post("/api/raiox", { canal: "youtube.com/@teste" })).status, 400);
+  const r = await (await post("/api/raiox", { canal: "youtube.com/@teste", nicho: "Terror" })).json();
   assert.equal(r.views30d, 1200000);
   assert.equal((await post("/api/raiox", { canal: "xx" })).status, 400);
   assert.equal((await post("/api/coletar", {}, "text/plain")).status, 415);

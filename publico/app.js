@@ -41,6 +41,8 @@ async function atualizarStatus() {
   const select = filtros.elements.idioma, atual = select.value;
   select.replaceChildren(new Option("Todos", ""), ...status.idiomas.map(v => new Option(rotulo(v), v)));
   select.value = atual;
+  const nichoRaiox = $("#raiox").elements.nicho;
+  if (nichoRaiox.length === 1) nichoRaiox.append(...status.nichos.map(n => new Option(n, n)));
   const quando = status.ultimaColeta ? `Última coleta: ${new Date(status.ultimaColeta).toLocaleString("pt-BR")}.` : "";
   $("#situacao").textContent = [
     status.demo ? "Dados de demonstração, fictícios." : quando,
@@ -346,7 +348,7 @@ $("#raiox").addEventListener("submit", async e => {
   estado.textContent = "Consultando o YouTube…";
   lista.replaceChildren();
   try {
-    const r = await api("/api/raiox", { canal: e.target.elements.canal.value });
+    const r = await api("/api/raiox", { canal: e.target.elements.canal.value, nicho: e.target.elements.nicho.value });
     estado.textContent = `${r.canal.nome}: ${num(r.canal.inscritos)} inscritos, ${r.videos30d} vídeos longos e ${curto.format(r.views30d)} views nos envios dos últimos 30 dias. Receita estimada: ${dolar(r.receitaMin)} a ${dolar(r.receitaMax)} (nicho ${r.canal.nicho}). A API não informa se o canal é monetizado.`;
     await atualizarStatus();
   } catch (err) { estado.textContent = err.message; }

@@ -10,7 +10,7 @@ import { listarVideos, listarCanais, resumir } from "./consultas.mjs";
 
 const ARQUIVOS = { "/": ["index.html", "text/html"], "/app.js": ["app.js", "text/javascript"], "/estilo.css": ["estilo.css", "text/css"] };
 
-export async function criarServidor({ config, base, api, analisar = null, salvar = armazem.salvar }) {
+export async function criarServidor({ config, base, api, analisar = null, salvar = armazem.salvar, ideias = {}, salvarIdeias = d => armazem.salvar(d, armazem.IDEIAS) }) {
   const demo = demonstracao(config);
   const visivel = () => (Object.keys(base.videos).length ? base : demo);
   let ocupado = false, ultimoErro = null;
@@ -48,6 +48,26 @@ export async function criarServidor({ config, base, api, analisar = null, salvar
       await salvar(base);
       return r;
     } finally { analisando = false; }
+  }
+
+  // Ideias do usuário ficam em arquivo próprio e guardam uma cópia do vídeo, caso ele saia da base.
+  const itemDe = id => Object.hasOwn(base.videos, id) ? listarVideos(base, config, new URLSearchParams({ ids: id, todos: "1" })).itens[0] : null;
+  const listarIdeias = () => Object.values(ideias).sort((a, b) => b.salvoEm - a.salvoEm)
+    .map(i => ({ ...i, video: itemDe(i.video.id) ?? i.video }));
+
+  async function guardarIdeia({ id, anotacao, analise, remover }) {
+    const chave = String(id ?? "");
+    const atual = Object.hasOwn(ideias, chave) ? ideias[chave] : null;
+    if (remover) {
+      if (atual) { delete ideias[chave]; await salvarIdeias(ideias); }
+      return { ok: true };
+    }
+    const video = atual?.video ?? itemDe(chave);
+    if (!video) throw Object.assign(new Error("Vídeo de demonstração ou desconhecido."), { http: 404 });
+    const texto = (novo, antigo = "") => typeof novo === "string" ? novo.slice(0, 50000) : antigo;
+    ideias[chave] = { video, salvoEm: atual?.salvoEm ?? Date.now(), anotacao: texto(anotacao, atual?.anotacao), analise: texto(analise, atual?.analise) };
+    await salvarIdeias(ideias);
+    return { ok: true };
   }
 
   async function raiox(entrada, escolhido) {
@@ -92,9 +112,10 @@ export async function criarServidor({ config, base, api, analisar = null, salvar
         let texto = "";
         for await (const parte of req) {
           texto += parte;
-          if (texto.length > 2000) return json(413, { erro: "Pedido grande demais." });
+          if (texto.length > (rota === "/api/ideias" ? 200000 : 2000)) return json(413, { erro: "Pedido grande demais." });
         }
         const corpo = JSON.parse(texto || "{}");
+        if (rota === "/api/ideias") return json(200, await guardarIdeia(corpo));
         if (rota === "/api/coletar") return json(200, await coletarAgora());
         if (rota === "/api/analisar") return json(200, await analise(String(corpo.id ?? "")));
         if (rota === "/api/raiox") return json(200, await raiox(corpo.canal, corpo.nicho));
@@ -116,6 +137,7 @@ export async function criarServidor({ config, base, api, analisar = null, salvar
       }
       if (rota === "/api/analise") return json(200, base.analises?.[url.searchParams.get("id")] ?? null);
       if (rota === "/api/ocultos") return json(200, Object.values(base.canais).filter(c => c.oculto).map(c => ({ canalId: c.id, nome: c.nome })));
+      if (rota === "/api/ideias") return json(200, listarIdeias());
       if (rota === "/api/videos") return json(200, listarVideos(visivel(), config, url.searchParams));
       if (rota === "/api/resumo") return json(200, resumir(visivel(), config, url.searchParams));
       if (rota === "/api/canais") return json(200, listarCanais(visivel(), config, url.searchParams));
@@ -136,9 +158,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try { process.loadEnvFile(new URL("./.env", import.meta.url)); } catch (e) { if (e.code !== "ENOENT") throw e; }
   const config = JSON.parse(await readFile(new URL("./config.json", import.meta.url), "utf8"));
   const base = await armazem.carregar();
+  const ideias = await armazem.carregar(armazem.IDEIAS, {});
   const chave = process.env.YOUTUBE_API_KEY;
   const chaveIA = process.env.GEMINI_API_KEY;
-  const servidor = await criarServidor({ config, base, api: chave ? clienteYoutube(chave) : null, analisar: chaveIA ? clienteGemini(chaveIA, config.modeloIA) : null });
+  const servidor = await criarServidor({ config, base, ideias, api: chave ? clienteYoutube(chave) : null, analisar: chaveIA ? clienteGemini(chaveIA, config.modeloIA) : null });
   const porta = Number(process.env.PORT) || 4317;
   servidor.listen(porta, "127.0.0.1", () => console.log(`Filão em http://127.0.0.1:${porta}`));
 

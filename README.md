@@ -24,6 +24,10 @@ O botão "Analisar com IA" só aparece com `"analiseApi": true` no `config.json`
 
 O Gemini recebe o link e assiste ao vídeo. Só vídeos públicos. Cada análise fica salva em `data/base.json`. Na faixa grátis há limite diário (até 8 h de vídeo, além dos limites por minuto) e o Google usa o conteúdo enviado para melhorar os produtos dele. O modelo fica em `modeloIA`, no `config.json`.
 
+## Minhas ideias
+
+Abra um vídeo e clique em **Salvar nas minhas ideias** para anotar e colar a análise. Tudo fica em `data/ideias.json`; para ter uma cópia, copie esse arquivo.
+
 ## Como decide
 - **Descoberta:** busca os vídeos mais vistos dos últimos 30 dias para cada termo de `config.json`.
 - **Acompanhamento:** relê os 50 envios mais recentes de cada canal conhecido.

@@ -24,9 +24,15 @@ function el(tag, props = {}, ...filhos) {
 const botao = (texto, acao) => el("button", { type: "button", className: "acao", onclick: acao }, texto);
 
 const favoritos = () => { try { return JSON.parse(localStorage.getItem("filao:favoritos")) ?? []; } catch { return []; } };
-function alternarFavorito(id) {
-  const f = favoritos();
-  localStorage.setItem("filao:favoritos", JSON.stringify(f.includes(id) ? f.filter(x => x !== id) : [...f, id]));
+let ideias = new Map();
+async function lerIdeias() {
+  ideias = new Map((await api("/api/ideias")).map(i => [i.video.id, i]));
+}
+// Favoritos antigos, guardados só no navegador, passam para o arquivo uma única vez. Os originais ficam onde estão.
+async function trazerFavoritos() {
+  if (localStorage.getItem("filao:migrado")) return;
+  for (const id of favoritos()) await api("/api/ideias", { id }).catch(() => {});
+  localStorage.setItem("filao:migrado", "1");
 }
 
 async function api(caminho, corpo) {
@@ -117,13 +123,30 @@ async function carregar(continuar = false) {
   filtros.hidden = !catalogo;
   $("#raiox").hidden = aba !== "raiox";
   $("#titulo-lista").textContent = canalEscolhido && aba === "videos" ? canalEscolhido.nome
-    : { videos: "Todos os vídeos", canais: "Canais", favoritos: "Favoritos", raiox: "Raio-X de canal" }[aba];
+    : { videos: "Todos os vídeos", canais: "Canais", favoritos: "Minhas ideias", raiox: "Raio-X de canal" }[aba];
   lista.className = aba === "canais" ? "grade canais" : "grade";
   atualizarSemana(meu).catch(() => {});
   if (aba === "raiox") { estado.textContent = "Cole um canal para estimar o que os envios dos últimos 30 dias renderam."; $("#total").textContent = ""; return; }
   atualizarResumo(meu).catch(() => {});
 
-  const p = aba === "favoritos" ? new URLSearchParams({ ids: favoritos().join(",") }) : parametros();
+  if (aba === "favoritos") {
+    try {
+      await lerIdeias();
+      if (meu !== pedido) return;
+      lista.replaceChildren(...[...ideias.values()].map(i => {
+        const c = cartao(i.video);
+        const marcas = [i.anotacao && "com anotação", i.analise && "com análise"].filter(Boolean).join(" · ");
+        if (marcas) c.firstChild.append(el("small", { className: "fora" }, marcas));
+        return c;
+      }));
+      $("#total").textContent = `${num(ideias.size)} ${ideias.size === 1 ? "ideia" : "ideias"}`;
+      estado.textContent = ideias.size ? "" : "Nenhuma ideia ainda. Abra um vídeo e clique em Salvar nas minhas ideias.";
+    } catch (e) {
+      if (meu === pedido) estado.textContent = `Não consegui carregar. ${e.message}`;
+    }
+    return;
+  }
+  const p = parametros();
   p.set("pagina", pagina);
   estado.textContent = "Carregando…";
   try {
@@ -132,7 +155,7 @@ async function carregar(continuar = false) {
     lista.append(...d.itens.map(aba === "canais" ? cartaoCanal : v => cartao(v)));
     mais.hidden = lista.children.length >= d.total;
     $("#total").textContent = `${num(d.total)} ${aba === "canais" ? "canais" : "vídeos"}`;
-    estado.textContent = d.total ? "" : aba === "favoritos" ? "Nenhum favorito ainda. Abra um vídeo e salve." : "Nada com esses filtros. Aumente o período ou inclua os não virais.";
+    estado.textContent = d.total ? "" : "Nada com esses filtros. Aumente o período ou inclua os não virais.";
   } catch (e) {
     if (meu === pedido) estado.textContent = `Não consegui carregar. ${e.message}`;
   }
@@ -244,10 +267,57 @@ function blocoAnalise(v) {
   return [el("p", {}, pedir), aviso, alvo];
 }
 
+function camposDaIdeia(id, ideia) {
+  const aviso = el("small", { role: "status" }, "Salva sozinho enquanto você escreve.");
+  let espera;
+  const campo = (nome, titulo, dica, linhas) => {
+    const caixa = el("textarea", { rows: linhas, maxLength: 50000, placeholder: dica, value: ideia[nome] ?? "" });
+    caixa.addEventListener("input", () => {
+      ideia[nome] = caixa.value;
+      aviso.textContent = "Salvando…";
+      clearTimeout(espera);
+      espera = setTimeout(async () => {
+        try {
+          await api("/api/ideias", { id, anotacao: ideia.anotacao, analise: ideia.analise });
+          aviso.textContent = "Salvo.";
+          if (aba === "favoritos") carregar();
+        } catch (e) { aviso.textContent = `Não salvou: ${e.message}`; }
+      }, 600);
+    });
+    return el("label", {}, titulo, caixa);
+  };
+  return [
+    campo("anotacao", "Minhas anotações", "O que quero fazer com essa ideia, título, ângulo…", 4),
+    campo("analise", "Análise do Gemini", "Cole aqui a resposta do Gemini para não perder.", 6),
+    aviso,
+  ];
+}
+
 function abrir(v) {
   const real = !v.id.startsWith("demo-");
-  const rotuloFavorito = () => favoritos().includes(v.id) ? "Remover dos favoritos" : "Salvar nos favoritos";
-  const salvar = botao(rotuloFavorito(), () => { alternarFavorito(v.id); salvar.textContent = rotuloFavorito(); if (aba === "favoritos") carregar(); });
+  const meuBloco = el("div", { className: "ideia" });
+  const salvar = botao("", async () => {
+    const i = ideias.get(v.id);
+    // Apagar texto escrito pede um segundo clique.
+    if (i && (i.anotacao || i.analise) && !salvar.dataset.confirma) {
+      salvar.dataset.confirma = "1";
+      salvar.textContent = "Clique de novo para apagar a ideia e o texto";
+      return;
+    }
+    try {
+      await api("/api/ideias", i ? { id: v.id, remover: true } : { id: v.id });
+      await lerIdeias();
+      delete salvar.dataset.confirma;
+      desenharIdeia();
+      if (aba === "favoritos") carregar();
+    } catch (e) { meuBloco.replaceChildren(el("p", {}, e.message)); }
+  });
+  function desenharIdeia() {
+    const i = ideias.get(v.id);
+    salvar.textContent = i ? "Remover das minhas ideias" : "Salvar nas minhas ideias";
+    meuBloco.replaceChildren(...(i ? camposDaIdeia(v.id, i) : []));
+  }
+  desenharIdeia();
   const copiar = botao("Copiar instrução para sua IA", async () => {
     try { await navigator.clipboard.writeText(instrucao(v)); copiar.textContent = "Copiado"; }
     catch { $("#conteudo").append(el("pre", {}, instrucao(v))); }
@@ -263,12 +333,13 @@ function abrir(v) {
       dado("acima do normal", `${num(v.multiplicador)}×`),
       dado("receita estimada", `${dolar(v.receitaMin)} a ${dolar(v.receitaMax)}`)),
     ...(real ? blocoGratis(v) : []),
-    el("p", { className: "botoes" }, salvar, copiar,
+    el("p", { className: "botoes" }, real && salvar, copiar,
       real && el("a", { className: "acao", href: `https://www.youtube.com/watch?v=${v.id}`, target: "_blank", rel: "noopener" }, "Abrir no YouTube"),
       real && botao("Ocultar este canal", async () => {
         try { await api("/api/ocultar", { canalId: v.canalId }); painel.close(); carregar(); }
         catch (e) { $("#conteudo").append(el("p", {}, e.message)); }
       })),
+    real && meuBloco,
     ...(real && status.iaApi ? blocoAnalise(v) : [])].filter(Boolean));
   painel.dataset.id = v.id;
   painel.showModal();
@@ -355,6 +426,7 @@ $("#raiox").addEventListener("submit", async e => {
 });
 
 await atualizarStatus();
+await trazerFavoritos().then(lerIdeias).catch(() => {});
 trocar("videos");
 
 async function verOcultos() {

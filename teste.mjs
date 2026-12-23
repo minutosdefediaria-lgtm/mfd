@@ -24,7 +24,7 @@ async function apiFalsa(recurso, p) {
 
 async function subir(t, api, analisar) {
   const base = vazia();
-  const s = await criarServidor({ config, base, api, analisar, salvar: async () => {} });
+  const s = await criarServidor({ config, base, api, analisar, salvar: async () => {}, salvarIdeias: async () => {} });
   await new Promise(ok => s.listen(0, "127.0.0.1", ok));
   t.after(() => s.close());
   const raiz = `http://127.0.0.1:${s.address().port}`;
@@ -97,4 +97,19 @@ test("análise: erros não vazam a chave nem guardam resposta incompleta", async
   await assert.rejects(clienteGemini("segredo", "m", async () => resposta(400, { error: { message: "chave segredo inválida" } }))(video), e => !e.message.includes("segredo"));
   await assert.rejects(clienteGemini("k", "m", async () => resposta(429, {}))(video), e => e.http === 429);
   await assert.rejects(clienteGemini("k", "m", async () => saida({ resumo: "x" }))(video), /incompleta/);
+});
+
+test("minhas ideias: salva texto, mantém a cópia do vídeo e remove", async t => {
+  const { base, get, post } = await subir(t, apiFalsa);
+  await post("/api/coletar", {});
+  assert.equal((await post("/api/ideias", { id: "__proto__" })).status, 404);
+  await post("/api/ideias", { id: "d", anotacao: "fazer versão curta" });
+  await post("/api/ideias", { id: "d", analise: "x".repeat(5000) });
+  delete base.videos.d;
+  const [ideia] = await get("/api/ideias");
+  assert.equal(ideia.anotacao, "fazer versão curta");
+  assert.equal(ideia.analise.length, 5000);
+  assert.equal(ideia.video.titulo, "Vídeo d");
+  await post("/api/ideias", { id: "d", remover: true });
+  assert.deepEqual(await get("/api/ideias"), []);
 });

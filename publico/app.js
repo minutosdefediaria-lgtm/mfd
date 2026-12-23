@@ -97,7 +97,7 @@ async function atualizarSemana(meu) {
   const secao = $("#semana");
   const p = parametros();
   const inicio = aba === "videos" && !canalEscolhido && !p.get("q") && !p.get("nicho");
-  $("#topo").hidden = !((aba === "videos" || aba === "canais") && !canalEscolhido);
+  $("#topo").hidden = !(["videos", "canais", "temas"].includes(aba) && !canalEscolhido);
   secao.hidden = true;
   if (!inicio) return;
   p.set("dias", "7");
@@ -119,12 +119,12 @@ async function carregar(continuar = false) {
   pagina = continuar ? pagina + 1 : 1;
   if (!continuar) lista.replaceChildren();
   mais.hidden = true;
-  const catalogo = aba === "videos" || aba === "canais";
+  const catalogo = ["videos", "canais", "temas"].includes(aba);
   filtros.hidden = !catalogo;
   $("#raiox").hidden = aba !== "raiox";
   $("#titulo-lista").textContent = canalEscolhido && aba === "videos" ? canalEscolhido.nome
-    : { videos: "Todos os vídeos", canais: "Canais", favoritos: "Minhas ideias", raiox: "Raio-X de canal" }[aba];
-  lista.className = aba === "canais" ? "grade canais" : "grade";
+    : { videos: "Todos os vídeos", temas: "Temas em alta", canais: "Canais", favoritos: "Minhas ideias", raiox: "Raio-X de canal" }[aba];
+  lista.className = aba === "temas" ? "temas" : aba === "canais" ? "grade canais" : "grade";
   atualizarSemana(meu).catch(() => {});
   if (aba === "raiox") { estado.textContent = "Cole um canal para estimar o que os envios dos últimos 30 dias renderam."; $("#total").textContent = ""; return; }
   atualizarResumo(meu).catch(() => {});
@@ -147,6 +147,22 @@ async function carregar(continuar = false) {
     return;
   }
   const p = parametros();
+  if (aba === "temas") {
+    estado.textContent = "Agrupando…";
+    try {
+      const d = await api(`/api/temas?${p}`);
+      if (meu !== pedido) return;
+      lista.replaceChildren(...d.itens.map(t => el("li", {},
+        el("h3", {}, t.tema),
+        el("p", { className: "nota" }, `${t.canais} canais · ${t.total} vídeos virais · ${curto.format(t.views)} views`),
+        el("div", { className: "grade" }, ...t.exemplos.map(v => cartao(v, undefined, "div"))))));
+      $("#total").textContent = `${num(d.total)} temas`;
+      estado.textContent = d.total ? "" : "Nenhum tema repetido em três canais com esses filtros. Aumente o período.";
+    } catch (e) {
+      if (meu === pedido) estado.textContent = `Não consegui carregar. ${e.message}`;
+    }
+    return;
+  }
   p.set("pagina", pagina);
   estado.textContent = "Carregando…";
   try {
@@ -329,6 +345,7 @@ function abrir(v) {
     el("dl", { className: "numeros" },
       dado("views", curto.format(v.views)),
       dado("views por dia", curto.format(v.viewsDia)),
+      v.ganhoDia != null && dado("ganho por dia agora", curto.format(v.ganhoDia)),
       dado("acima do normal", `${num(v.multiplicador)}×`),
       dado("receita estimada", `${dolar(v.receitaMin)} a ${dolar(v.receitaMax)}`)),
     ...(real ? blocoGratis(v) : []),

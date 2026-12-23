@@ -59,6 +59,7 @@ export async function atualizarCanais(api, config, base, nichoPorId, { semLimite
         : { items: [] };
       const longos = (detalhes.items ?? []).filter(v => segundos(v.contentDetails?.duration) >= config.minMinutos * 60);
       const tipico = mediana(longos.map(v => Number(v.statistics?.viewCount ?? 0)));
+      const coletadoAntes = base.canais[c.id]?.atualizadoEm;
       base.canais[c.id] = {
         ...base.canais[c.id],
         id: c.id, nome: c.snippet.title, avatar: c.snippet.thumbnails?.default?.url ?? "",
@@ -66,7 +67,13 @@ export async function atualizarCanais(api, config, base, nichoPorId, { semLimite
       };
       for (const v of longos) {
         const views = Number(v.statistics?.viewCount ?? 0);
+        // Guarda as últimas leituras de views para saber o que está acelerando.
+        const antigo = base.videos[v.id];
+        let historico = antigo?.historico ?? (antigo && coletadoAntes ? [[coletadoAntes, antigo.views]] : []);
+        if (historico.length && Date.now() - historico.at(-1)[0] < 12 * 36e5) historico = historico.slice(0, -1);
+        historico = [...historico, [Date.now(), views]].slice(-8);
         base.videos[v.id] = {
+          historico,
           id: v.id, canalId: c.id, titulo: v.snippet.title, data: v.snippet.publishedAt,
           thumb: v.snippet.thumbnails?.medium?.url ?? "",
           idioma: (v.snippet.defaultAudioLanguage ?? v.snippet.defaultLanguage ?? "").slice(0, 2),

@@ -6,7 +6,7 @@ import { clienteGemini } from "./gemini.mjs";
 import { coletar, atualizarCanais } from "./coletor.mjs";
 import * as armazem from "./armazem.mjs";
 import { demonstracao } from "./dados.mjs";
-import { listarVideos, listarCanais, resumir } from "./consultas.mjs";
+import { listarVideos, listarCanais, resumir, temas } from "./consultas.mjs";
 
 const ARQUIVOS = { "/": ["index.html", "text/html"], "/app.js": ["app.js", "text/javascript"], "/estilo.css": ["estilo.css", "text/css"] };
 
@@ -140,6 +140,7 @@ export async function criarServidor({ config, base, api, analisar = null, salvar
       if (rota === "/api/ideias") return json(200, listarIdeias());
       if (rota === "/api/videos") return json(200, listarVideos(visivel(), config, url.searchParams));
       if (rota === "/api/resumo") return json(200, resumir(visivel(), config, url.searchParams));
+      if (rota === "/api/temas") return json(200, temas(visivel(), config, url.searchParams));
       if (rota === "/api/canais") return json(200, listarCanais(visivel(), config, url.searchParams));
 
       const arq = ARQUIVOS[rota];

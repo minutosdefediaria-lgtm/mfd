@@ -2,7 +2,13 @@ const DIA = 864e5;
 const semAcento = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 export const POR_PAGINA = 24;
 
-function enriquecer(v, base, config, agora) {
+function ganhoPorDia(historico = []) {
+  if (historico.length < 2) return null;
+  const [[t0, v0], [t1, v1]] = historico.slice(-2);
+  return Math.max(0, Math.round((v1 - v0) / Math.max(0.5, (t1 - t0) / DIA)));
+}
+
+function enriquecer({ historico, ...v }, base, config, agora) {
   const canal = base.canais[v.canalId];
   // Título em devanágari marcado como inglês é híndi.
   const idioma = /[\u0900-\u097F]/.test(v.titulo) ? "hi" : v.idioma || base.idiomaCanal?.[v.canalId] || "";
@@ -14,6 +20,7 @@ function enriquecer(v, base, config, agora) {
     rpmMin: +min.toFixed(1), rpmMax: +max.toFixed(1),
     multiplicador: +(v.views / Math.max(canal.mediana, config.medianaMinima ?? 1)).toFixed(1),
     receitaMin: Math.round((v.views / 1000) * min), receitaMax: Math.round((v.views / 1000) * max),
+    ganhoDia: ganhoPorDia(historico),
     viewsDia: Math.round(v.views / Math.max(1, (agora - Date.parse(v.data)) / DIA)),
   };
 }
@@ -49,6 +56,7 @@ function filtrar(base, config, p, agora) {
     recentes: (a, b) => Date.parse(b.data) - Date.parse(a.data),
     ritmo: (a, b) => b.viewsDia - a.viewsDia,
     fora: (a, b) => b.multiplicador - a.multiplicador,
+    acelerando: (a, b) => (b.ganhoDia ?? -1) - (a.ganhoDia ?? -1),
   };
   // Embaralhar com semente: a ordem se mantém entre uma página e outra.
   if (p.get("ordem") === "aleatorio") {
@@ -93,4 +101,36 @@ export function resumir(base, config, p, agora = Date.now()) {
     semana: tudo.filter(v => agora - Date.parse(v.data) <= 7 * DIA).length,
     nichos: Object.entries(nichos).sort((a, b) => b[1] - a[1]),
   };
+}
+
+// Palavras que não dizem o assunto do vídeo, nos idiomas coletados.
+const VAZIAS = new Set(("what when your with that this from would have will they them their there than then into about just like " +
+  "como para você voce sobre mais quando porque esse essa este esta todo toda pode poder seria " +
+  "cómo tus una pero cuando pudieras sobre todos todas pour avec dans tout tous pouvais votre cette sans " +
+  "wenn dein eine einen über dass wird nicht neden nasıl için olsaydı daha " +
+  "happens happened could every ever never only even more most explained documentary story history video full part years " +
+  "documentario documentaire documental belgesel erklärt animation").split(" ").map(semAcento));
+
+// Tema = par de palavras que aparece em vídeos virais de pelo menos três canais diferentes.
+export function temas(base, config, p, agora = Date.now()) {
+  const pares = new Map();
+  for (const v of filtrar(base, config, p, agora)) {
+    const palavras = [...new Set(semAcento(v.titulo).split(/[^\p{L}\p{M}\p{N}]+/u).filter(x => x.length >= 4 && !/^\d+$/.test(x) && !VAZIAS.has(x)))].slice(0, 14).sort();
+    palavras.forEach((a, i) => palavras.slice(i + 1).forEach(b => {
+      const chave = `${a} + ${b}`;
+      (pares.get(chave) ?? pares.set(chave, []).get(chave)).push(v);
+    }));
+  }
+  const usados = new Set(), itens = [];
+  const candidatos = [...pares].map(([tema, videos]) => ({ tema, videos, canais: new Set(videos.map(v => v.canalId)).size, views: videos.reduce((s, v) => s + v.views, 0) }))
+    .filter(t => t.canais >= 3).sort((a, b) => b.canais - a.canais || b.views - a.views);
+  for (const t of candidatos) {
+    if (t.videos.filter(v => usados.has(v.id)).length > t.videos.length / 2) continue;
+    t.videos.forEach(v => usados.add(v.id));
+    // Um exemplo por canal primeiro, para mostrar que o tema se repete.
+    const porCanal = [...new Map([...t.videos].sort((a, b) => a.views - b.views).map(v => [v.canalId, v])).values()].reverse();
+    itens.push({ tema: t.tema, canais: t.canais, total: t.videos.length, views: t.views, exemplos: porCanal.slice(0, 4) });
+    if (itens.length === 30) break;
+  }
+  return { total: itens.length, itens };
 }

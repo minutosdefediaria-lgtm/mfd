@@ -104,7 +104,7 @@ export function resumir(base, config, p, agora = Date.now()) {
 }
 
 // Palavras que não dizem o assunto do vídeo, nos idiomas coletados.
-const VAZIAS = new Set(("what when your with that this from would have will they them their there than then into about just like " +
+const VAZIAS = new Set(("were been does gets what when your with that this from would have will they them their there than then into about just like " +
   "como para você voce sobre mais quando porque esse essa este esta todo toda pode poder seria " +
   "cómo tus una pero cuando pudieras sobre todos todas pour avec dans tout tous pouvais votre cette sans " +
   "wenn dein eine einen über dass wird nicht neden nasıl için olsaydı daha " +

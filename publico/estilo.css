@@ -77,6 +77,9 @@ section.largura { padding-top: 2.5rem; scroll-margin-top: 4rem; }
 .cartao small, .mini small { font-size: .82rem; }
 .cartao .nome { line-height: 1.35; margin-top: .45rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .cartao:hover .nome { color: var(--marca); }
+.ver-canal { display: inline-block; margin-top: .35rem; font-size: .82rem; color: var(--marca); text-decoration: none; }
+.ver-canal:hover { text-decoration: underline; }
+li > .canal:has(+ .ver-canal) { height: auto; }
 .capa { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 12px; background: var(--linha); }
 .capa img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .selo { position: absolute; font-size: .75rem; font-weight: 700; color: #fff; background: #000c; border-radius: 6px; padding: .1rem .45rem; }

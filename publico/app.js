@@ -186,6 +186,8 @@ function capa(v) {
     v.thumb && el("img", { src: v.thumb.replace("mqdefault", "hqdefault"), alt: "", loading: "lazy" }));
 }
 
+const linkCanal = (canalId, classe) => el("a", { className: classe, href: `https://www.youtube.com/channel/${encodeURIComponent(canalId)}`, target: "_blank", rel: "noopener noreferrer" }, "Abrir canal ↗");
+
 function cartao(v, posicao, tag = "li") {
   const imagem = capa(v);
   imagem.append(el("span", { className: "selo receita", title: "Vezes acima da mediana do próprio canal" }, `${num(v.multiplicador)}× o normal`),
@@ -197,7 +199,8 @@ function cartao(v, posicao, tag = "li") {
     el("small", {}, `${v.canal} · ${ha(v.data)}`),
     el("small", { className: "dados" },
       el("b", {}, `${curto.format(v.views)} views`),
-      el("span", { title: "Estimativa por nicho, não é dado do canal" }, `receita ≈ ${dolar((v.receitaMin + v.receitaMax) / 2)}`))));
+      el("span", { title: "Estimativa por nicho, não é dado do canal" }, `receita ≈ ${dolar((v.receitaMin + v.receitaMax) / 2)}`))),
+    !v.id.startsWith("demo-") && linkCanal(v.canalId, "ver-canal"));
 }
 
 function cartaoCanal(c) {
@@ -205,7 +208,8 @@ function cartaoCanal(c) {
     c.avatar ? el("img", { src: c.avatar, alt: "", className: "avatar", loading: "lazy" }) : el("span", { className: "avatar" }),
     el("b", { className: "nome" }, c.nome),
     el("small", {}, `${c.nicho} · ${curto.format(c.inscritos)} inscritos${c.criadoEm ? ` · criado ${ha(c.criadoEm)}` : ""}`),
-    el("small", { className: "dados" }, el("b", {}, `${num(c.virais)} virais`), el("span", {}, `${curto.format(c.views)} views`), el("span", {}, `${num(c.virais30d)} em 30 dias`))));
+    el("small", { className: "dados" }, el("b", {}, `${num(c.virais)} virais`), el("span", {}, `${curto.format(c.views)} views`), el("span", {}, `${num(c.virais30d)} em 30 dias`))),
+    !c.id.startsWith("demo") && linkCanal(c.id, "ver-canal"));
 }
 
 const instrucao = v => `Quero criar um vídeo original inspirado no formato de um vídeo que foi bem no YouTube.
@@ -368,6 +372,7 @@ function abrir(v) {
     real && blocoConcorrencia(v),
     el("p", { className: "botoes" }, real && salvar, copiar,
       real && el("a", { className: "acao", href: `https://www.youtube.com/watch?v=${v.id}`, target: "_blank", rel: "noopener" }, "Abrir no YouTube"),
+      real && linkCanal(v.canalId, "acao"),
       real && !estatico && botao("Ocultar este canal", async () => {
         try { await api("/api/ocultar", { canalId: v.canalId }); painel.close(); carregar(); }
         catch (e) { $("#conteudo").append(el("p", {}, e.message)); }
